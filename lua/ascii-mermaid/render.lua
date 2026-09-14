@@ -7,12 +7,29 @@ local function plugin_root()
   return vim.fn.fnamemodify(source, ":h:h:h")
 end
 
+--- Convert a filesystem path to a file:// URL usable in an ESM import.
+--- Node's ESM loader rejects bare absolute paths on Windows (the drive
+--- letter is parsed as a URL scheme), so the path is normalized to forward
+--- slashes, percent-encoded, and prefixed with file:///.
+---@param path string absolute filesystem path
+---@return string
+local function to_file_url(path)
+  local normalized = path:gsub("\\", "/")
+  local encoded = normalized:gsub("[^%w%-%._~/:]", function(c)
+    return string.format("%%%02X", c:byte())
+  end)
+  if encoded:sub(1, 1) ~= "/" then
+    encoded = "/" .. encoded
+  end
+  return "file://" .. encoded
+end
+
 --- Render mermaid source to ASCII asynchronously.
 ---@param source string mermaid diagram source
 ---@param opts table render options passed to renderMermaidAscii
 ---@param callback fun(lines: string[]|nil, err: string|nil)
 function M.render(source, opts, callback)
-  local engine = plugin_root() .. "/ts/dist/index.js"
+  local engine = to_file_url(plugin_root() .. "/ts/dist/index.js")
   local stdin_data = vim.json.encode({ source = source, options = opts })
 
   local node_code = string.format(
