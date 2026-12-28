@@ -114,6 +114,8 @@ Renders inline as:
 - Neovim >= 0.9
 - Node.js >= 18
 
+Standalone `.mmd` files are rendered as one diagram. Editable modes show it below the source. Use `readonly` for a full-buffer overlay.
+
 ## Installation
 
 The pre-built JavaScript engine is included in the repository -- no build step required.

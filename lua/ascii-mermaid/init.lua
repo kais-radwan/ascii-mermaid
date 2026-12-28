@@ -89,7 +89,7 @@ function M.setup(opts)
   if M.config.auto then
     vim.api.nvim_create_autocmd("BufEnter", {
       group = group,
-      pattern = "*.md",
+      pattern = { "*.md", "*.mmd" },
       callback = function(ev)
         display.show(ev.buf, M.config)
       end,
@@ -97,7 +97,7 @@ function M.setup(opts)
 
     vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
       group = group,
-      pattern = "*.md",
+      pattern = { "*.md", "*.mmd" },
       callback = function(ev)
         debounced_render(ev.buf)
       end,
@@ -118,7 +118,7 @@ function M.setup(opts)
   if M.config.display_mode == "replace" or M.config.display_mode == "hybrid" or M.config.display_mode == "readonly" then
     vim.api.nvim_create_autocmd("CursorMoved", {
       group = group,
-      pattern = "*.md",
+      pattern = { "*.md", "*.mmd" },
       callback = function(ev)
         display.on_cursor_moved(ev.buf, M.config)
       end,

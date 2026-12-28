@@ -33,8 +33,9 @@ local function show_overlays(bufnr, entry)
   local overlay_ids = {}
   -- Only overlay content lines between the fences — tree-sitter markdown
   -- highlighting prevents overlays on the fence lines from rendering.
-  local overlay_start = entry.start_line + 1
-  local src_end = entry.block_end_line - 1
+  local inset = entry.standalone and 0 or 1
+  local overlay_start = entry.start_line + inset
+  local src_end = entry.block_end_line - inset
   local overlay_count = math.max(0, src_end - overlay_start + 1)
   local diagram_count = #entry.lines
   local has_overflow = diagram_count > overlay_count
@@ -169,6 +170,7 @@ local function render_block_replace(bufnr, block, lines, hash, mode)
     lines = lines,
     start_line = block.start_line,
     block_end_line = block.end_line,
+    standalone = block.standalone,
     overlay_ids = {},
     overlays_visible = false,
   }
@@ -243,6 +245,11 @@ local function render_block(bufnr, block, config)
       end
     end
 
+    -- The cursor cannot leave a block that covers the entire buffer.
+    if block.standalone and mode == "replace" then
+      mode = "inline"
+    end
+
     if mode == "replace" or mode == "readonly" then
       render_block_replace(bufnr, block, lines, hash, mode)
     else
@@ -256,6 +263,10 @@ end
 ---@param config table
 function M.show(bufnr, config)
   local blocks = detect.find_blocks(bufnr)
+  if #blocks == 0 and vim.api.nvim_buf_get_name(bufnr):match("%.mmd$") then
+    M.clear(bufnr)
+    return
+  end
   for _, block in ipairs(blocks) do
     render_block(bufnr, block, config)
   end
