@@ -5,6 +5,15 @@ local M = {}
 ---@param bufnr number
 ---@return table[]
 function M.find_blocks(bufnr)
+  if vim.api.nvim_buf_get_name(bufnr):match("%.mmd$") then
+    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+    local content = table.concat(lines, "\n")
+    if not content:find("%S") then
+      return {}
+    end
+    return { { start_line = 0, end_line = #lines - 1, content = content, standalone = true } }
+  end
+
   local ok, blocks = pcall(M._treesitter_detect, bufnr)
   if ok and #blocks > 0 then
     return blocks

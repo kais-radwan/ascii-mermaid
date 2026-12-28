@@ -40,4 +40,13 @@ local marks_after = h.get_extmarks(bufnr)
 h.assert(#marks_after == 0, "expected 0 extmarks after clear")
 h.assert(not display.is_rendered(bufnr), "is_rendered should be false after clear")
 
+local standalone = vim.api.nvim_create_buf(false, true)
+vim.api.nvim_buf_set_name(standalone, vim.fn.tempname() .. ".mmd")
+vim.api.nvim_buf_set_lines(standalone, 0, -1, false, { "graph TD", "  A --> B" })
+local diagrams = detect.find_blocks(standalone)
+h.assert(#diagrams == 1, "expected a whole-file diagram")
+h.assert(diagrams[1].content == "graph TD\n  A --> B", "preserve first and last lines")
+h.assert(diagrams[1].start_line == 0 and diagrams[1].end_line == 1, "invalid .mmd range")
+vim.api.nvim_buf_delete(standalone, { force = true })
+
 h.pass()
